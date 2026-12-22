@@ -14,8 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="fonts/lxgwwenkaigbscreen/result.min.css">
-<link rel="stylesheet" href="fonts/lxgwwenkaimonogbscreen/result.min.css">
+<link rel="stylesheet" href="fonts/ui.css">
 <style>
 /* 布局：左侧固定索引（按市场层级分组）＋ 右侧一次只看一个参与者；窄屏时索引变成顶部下拉。
    配色沿用「慢慢联系」：燕麦（默认）/ 暮紫，各有浅深两套；不用纯白纯黑，无动画，实线边框。 */
@@ -30,13 +29,13 @@
   --accent-text: #faf7f2;
   --accent-soft: #ebe1d3;
   --accent-strong: #5e4a34;
-  --other: #5f7a94;          /* 第二色：卖方 / 对比序列（灰蓝） */
+  --other: #4e677f;          /* 第二色：卖方 / 对比序列（灰蓝） */
   --other-soft: #e2e6e9;
-  --warn: #9a7a35;
+  --warn: #775c24;
   --illo-ink: #8c7b66;
   --illo-fill: #e8dcc9;
   --font-body: 'LXGW WenKai GB Screen', 'LXGW WenKai Screen', 'LXGW WenKai', 'LXGW WenKai TC', 'Kaiti SC', 'STKaiti', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
-  --font-data: 'LXGW WenKai Mono GB Screen', 'LXGW WenKai Mono TC', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-data: 'LXGW WenKai Mono GB Screen', 'LXGW WenKai GB Screen', 'LXGW WenKai Mono TC', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --fs-s: 0.8125rem;
   --fs-m: 0.9375rem;
   --fs-b: 1rem;
@@ -49,7 +48,7 @@
 :root[data-palette="dusk"] {
   --bg: #eeecf1; --surface: #f8f7fa; --surface-2: #e6e3ec; --text: #322f3a; --muted: #625e75;
   --border: #dcd8e3; --accent: #645e80; --accent-text: #f8f7fa; --accent-soft: #e3e0ec; --accent-strong: #4a4563;
-  --other: #5c7f8f; --other-soft: #e0e7ea; --warn: #8f7738; --illo-ink: #7d7896; --illo-fill: #dfdbea;
+  --other: #486877; --other-soft: #e0e7ea; --warn: #745f2b; --illo-ink: #7d7896; --illo-fill: #dfdbea;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -101,10 +100,15 @@ p { margin: 0; }
 .prefs { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: var(--fs-s); color: var(--muted); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); }
 .seg button { font: inherit; font-size: var(--fs-s); color: var(--text); background: transparent; border: 0; padding: 4px 12px; min-height: 30px; cursor: pointer; }
-@media (pointer: coarse) { .seg button { min-height: 36px; padding: 4px 14px; } .btn { min-height: 40px; } }
+@media (pointer: coarse) {
+  .seg button, .btn, input[type="number"] { min-height: 44px; } .seg button { padding: 4px 14px; }
+  .brand a, .links a, .pager a, .refs a, .src a, .map .base a { display: inline-flex; align-items: center; min-height: 44px; }
+  .ctrl input[type="range"] { height: 44px; margin: 0; }
+}
 .seg button + button { border-left: 1px solid var(--border); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 .pref { display: flex; align-items: center; gap: 8px; }
+.prefs-btn { display: none; }
 
 .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; padding-top: 24px; }
 .index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding-right: 4px; }
@@ -127,7 +131,7 @@ main { min-width: 0; max-width: 820px; display: flex; flex-direction: column; ga
 .chip b { color: var(--text); font-weight: 400; }
 
 section { display: flex; flex-direction: column; gap: 14px; }
-section > h2 { font-size: var(--fs-l); display: flex; align-items: baseline; gap: 10px; }
+section > h2 { font-size: var(--fs-l); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 section > h2 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
 .prose { display: flex; flex-direction: column; gap: 12px; max-width: 40em; }
 .note { font-size: var(--fs-s); color: var(--muted); max-width: 46em; }
@@ -143,10 +147,11 @@ section > h2 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted
 .lane .ah { fill: var(--accent); }
 .lane .ln-s { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
 .lane .ln-nc { fill: var(--bg); stroke: var(--border); }
-.lane .ln-n { font-family: var(--font-data); font-size: 11px; fill: var(--muted); }
+.lane .ln-n { font-family: var(--font-data); font-size: 12px; fill: var(--muted); }
 ol.steps { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 4px; max-width: 44em; font-size: var(--fs-m); }
 ol.steps li::marker { font-family: var(--font-data); color: var(--muted); }
 ol.steps .sn { color: var(--muted); }
+.narrow { display: none; }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -186,9 +191,10 @@ svg.chart text { font-family: var(--font-body); font-size: 12px; fill: var(--mut
 svg.chart .t-strong { fill: var(--text); }
 svg.chart .grid { stroke: var(--surface-2); stroke-width: 1; }
 svg.chart .axis { stroke: var(--border); stroke-width: 1; }
-.ems { font-family: var(--font-data); font-size: 12.5px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.ems .row { display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); gap: 0 14px; padding: 6px 10px; overflow-x: auto; }
-.ems .row.h { background: var(--surface-2); color: var(--muted); }
+.ems { font-size: var(--fs-s); border: 1px solid var(--border); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.ems dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4em, 1fr)); gap: 8px 14px; margin: 0; }
+.ems dt { color: var(--muted); }
+.ems dd { margin: 0; font-family: var(--font-data); }
 .prog { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
 .prog span { display: block; height: 100%; background: var(--accent); }
 
@@ -233,16 +239,32 @@ dl.terms dd { margin: 0; font-size: var(--fs-s); color: var(--muted); }
 .axes p { font-size: var(--fs-s); color: var(--muted); }
 
 @media (max-width: 860px) {
+  .wide { display: none; }
+  .narrow { display: revert; }
+  .diagram { display: none; }
+  ol.steps { gap: 12px; padding-left: 2em; }
+  ol.steps .who { display: block; font-size: var(--fs-s); color: var(--accent-strong); }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
   .index { display: none; }
   .picker { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); color: var(--muted); }
-  .picker select { font: inherit; font-size: var(--fs-b); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+  .picker select { font: inherit; font-size: var(--fs-b); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; min-height: 44px; }
   .map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map .col:nth-child(2) { border-right: 0; }
   .map .col:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
   .flowline { display: none; }
 }
 @media (max-width: 560px) {
+  .top { gap: 8px 12px; padding-block: 8px; }
+  .brand { gap: 0 12px; flex: 1 1 0; min-width: 0; }
+  .prefs-btn { display: inline-block; }
+  .prefs { display: none; flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .prefs.open { display: flex; }
+  .panel { padding: 14px; }
+  th { white-space: normal; }
+  td:first-child { min-width: 3.4em; }
+  .wide-col { display: none !important; }
+  .formula { white-space: normal; }
+  th, td { padding: 5px 6px; }
   .grid2, dl.two, .axes { grid-template-columns: minmax(0, 1fr); }
   .map { grid-template-columns: minmax(0, 1fr); }
   .map .col { border-right: 0; border-bottom: 1px solid var(--border); }
@@ -258,7 +280,8 @@ dl.terms dd { margin: 0; font-size: var(--fs-s); color: var(--muted); }
 <div class="shell">
   <header class="top">
     <div class="brand"><a href="#overview">市场参与者图鉴</a><span class="sub">20 类参与者 · 规则资料核对至 2026-11-04 · 示例数字均为虚构</span></div>
-    <div class="prefs">
+    <button type="button" class="btn quiet prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs">显示设置</button>
+    <div class="prefs" id="prefs">
       <div class="pref"><span id="lbl-pal">配色</span><div class="seg" role="group" aria-labelledby="lbl-pal"><button type="button" id="pal-oat" data-pal="oat">燕麦</button><button type="button" id="pal-dusk" data-pal="dusk">暮紫</button></div></div>
       <div class="pref"><span id="lbl-theme">深浅</span><div class="seg" role="group" aria-labelledby="lbl-theme"><button type="button" id="theme-system" data-theme-pick="system">跟随系统</button><button type="button" id="theme-light" data-theme-pick="light">浅</button><button type="button" id="theme-dark" data-theme-pick="dark">深</button></div></div>
       <div class="pref"><span id="lbl-font">字号</span><div class="seg" role="group" aria-labelledby="lbl-font"><button type="button" id="font-normal" data-font="normal">标准</button><button type="button" id="font-large" data-font="large">大</button></div></div>
@@ -321,7 +344,7 @@ const E = [
     [1, 2, '申报，回复问询', '交易所审核问询通常有多轮，问题公开。'],
     [2, 1, '审核通过，证监会注册'],
     [1, 3, '路演，发投资价值研究报告'],
-    [3, 1, '网下询价：报价 + 数量', '每个配售对象最多报 3 个价格，最高与最低价差不超过 20%。'],
+    [3, 1, '网下询价：报价 + 数量', '一家网下投资者名下全部配售对象合计最多报 3 个不同价格，最高价与最低价相差不超过 20%；每个配售对象只报一个价格。'],
     [1, 1, '剔除最高报价，确定发行价', '剔除比例不超过 3%；实践中多按 1%，科创板 2024 年 6 月起试点统一按 3%。'],
     [3, 1, '网下按发行价申购'],
     [4, 1, '网上申购，摇号中签'],
@@ -800,6 +823,7 @@ document.querySelectorAll('button[data-pal]').forEach(b => b.addEventListener('c
 document.querySelectorAll('button[data-font]').forEach(b => b.addEventListener('click', () => { prefs.font = b.dataset.font; applyPrefs(); }));
 document.querySelectorAll('button[data-theme-pick]').forEach(b => b.addEventListener('click', () => { prefs.theme = b.dataset.themePick; applyPrefs(); }));
 applyPrefs();
+$('#prefs-btn').addEventListener('click', ev => { const open = $('#prefs').classList.toggle('open'); ev.currentTarget.setAttribute('aria-expanded', String(open)); });
 
 /* ---------- 目录 ---------- */
 function buildIndex() {
@@ -817,7 +841,7 @@ function buildIndex() {
 
 /* ---------- 泳道图（交易过程） ---------- */
 function laneSvg(f) {
-  const n = f.lanes.length, LW = 158, PX = 40, HH = 48, SH = 46;
+  const n = f.lanes.length, LW = 148, PX = 36, HH = 48, SH = 46;
   const W = PX + n * LW + 8, H = HH + 22 + f.steps.length * SH;
   const cx = i => PX + LW * i + LW / 2;
   let s = `<svg class="lane" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="交易步骤图：${f.lanes.join('、')}">`;
@@ -825,7 +849,7 @@ function laneSvg(f) {
   f.steps.forEach((st, i) => { const y = HH + 26 + i * SH; s += `<line class="ln-row" x1="30" x2="${W - 4}" y1="${y + SH / 2}" y2="${y + SH / 2}"/>`; });
   f.lanes.forEach((l, i) => {
     s += `<line class="ln-l" x1="${cx(i)}" x2="${cx(i)}" y1="40" y2="${H - 6}"/>`;
-    s += `<rect class="ln-h" x="${cx(i) - 70}" y="6" width="140" height="34" rx="6"/><text x="${cx(i)}" y="28" text-anchor="middle">${l}</text>`;
+    s += `<rect class="ln-h" x="${cx(i) - 66}" y="6" width="132" height="34" rx="6"/><text x="${cx(i)}" y="28" text-anchor="middle">${l}</text>`;
   });
   f.steps.forEach((st, i) => {
     const [a, b, label] = st; const y = HH + 26 + i * SH;
@@ -877,9 +901,9 @@ function entry(e) {
     <p class="lead">${e.one}</p>
     <div class="chips"><span class="chip">角色：<b>${e.role}</b></span><span class="chip">自动化：<b>${e.auto}</b></span></div></div>`;
   h += `<section><h2>具体怎么工作</h2><div class="prose">${e.does.map(p => `<p>${p}</p>`).join('')}</div></section>`;
-  h += `<section><h2>一笔交易怎么走 <span class="tag">${e.flow.steps.length} 步 · 横向为参与方，纵向为先后顺序</span></h2>
+  h += `<section><h2>一笔交易怎么走 <span class="tag">${e.flow.steps.length} 步 · <span class="wide">横向为参与方，纵向为先后顺序</span><span class="narrow">每步写明从谁到谁</span></span></h2>
     <div class="diagram">${laneSvg(e.flow)}</div>
-    <ol class="steps">${e.flow.steps.map(s => `<li>${s[2]}${s[3] ? `<span class="sn">：${s[3]}</span>` : ''}</li>`).join('')}</ol></section>`;
+    <ol class="steps">${e.flow.steps.map(s => `<li><span class="who narrow">${e.flow.lanes[s[0]]}${s[0] === s[1] ? '' : ' → ' + e.flow.lanes[s[1]]}</span>${s[2]}${s[3] ? `<span class="sn">：${s[3]}</span>` : ''}</li>`).join('')}</ol></section>`;
   (e.widgets || []).forEach(([title, fn], i) => { h += `<section><h2>${title}</h2><div class="panel" id="w-${fn}"></div></section>`; });
   if (e.example) {
     const x = e.example;
@@ -907,6 +931,10 @@ function route(scroll) {
 
 /* ================= 交互示意 ================= */
 const W = {};
+/* 图按内容区实际宽度画，手机上文字保持原来的大小 */
+const CW = max => Math.max(280, Math.min(max, (($('#content') || {}).clientWidth || 672) - 34));
+/* 靠得太近的文字上下推开 */
+const spread = (labs, gap) => { labs.sort((a, b) => a.y - b.y); for (let k = 0; k < 40; k++) labs.forEach((l, i) => { const m = labs[i + 1]; if (m && m.y - l.y < gap - 0.01) { const d = (gap - m.y + l.y) / 2; l.y -= d; m.y += d; } }); return labs; };
 
 /* 撮合引擎 */
 W.matcher = el => {
@@ -957,7 +985,7 @@ W.matcher = el => {
     const prices = [...new Set([...st.asks, ...st.bids].map(l => l.px.toFixed(2)))].sort((a, b) => b - a);
     const cell = (side, p) => { const L = side.find(l => l.px.toFixed(2) === p); return L ? L.q.map(r => `<span class="ord">${r.id}·${r.n}</span>`).join('') : ''; };
     const sum = (side, p) => { const L = side.find(l => l.px.toFixed(2) === p); return L ? fmt(L.q.reduce((a, r) => a + r.n, 0)) : ''; };
-    const book = `<table><thead><tr><th>卖方挂单（订单号·股数）</th><th class="r">卖量</th><th class="r">价格</th><th class="r">买量</th><th>买方挂单</th></tr></thead><tbody>${prices.map(p => `<tr class="${st.touched.has(p) ? 'hl' : ''}"><td>${cell(st.asks, p)}</td><td class="r sell">${sum(st.asks, p)}</td><td class="r"><b>${p}</b></td><td class="r buy">${sum(st.bids, p)}</td><td>${cell(st.bids, p)}</td></tr>`).join('')}</tbody></table>`;
+    const book = `<table><thead><tr><th>卖方挂单（订单号·股数）</th><th class="r wide-col">卖量</th><th class="r">价格</th><th class="r wide-col">买量</th><th>买方挂单</th></tr></thead><tbody>${prices.map(p => `<tr class="${st.touched.has(p) ? 'hl' : ''}"><td>${cell(st.asks, p)}</td><td class="r sell wide-col">${sum(st.asks, p)}</td><td class="r"><b>${p}</b></td><td class="r buy wide-col">${sum(st.bids, p)}</td><td>${cell(st.bids, p)}</td></tr>`).join('')}</tbody></table>`;
     const q = `<ul class="qlist">${QUEUE.map((o, k) => `<li class="${k === st.i ? 'cur' : ''}"><span class="st">${k < st.i ? '已处理' : k === st.i ? '下一笔' : '等待'}</span><span class="mono">${desc(o)}</span></li>`).join('')}</ul>`;
     const tr = st.trades.length ? `<table><thead><tr><th class="r">#</th><th class="r">价格</th><th class="r">股数</th><th>买方订单</th><th>卖方订单</th></tr></thead><tbody>${st.trades.map((t, k) => `<tr><td class="r">${k + 1}</td><td class="r">${t.px.toFixed(2)}</td><td class="r">${fmt(t.n)}</td><td class="mono">${t.b}</td><td class="mono">${t.s}</td></tr>`).join('')}</tbody></table>` : '<p class="note">还没有成交。</p>';
     el.innerHTML = `<div class="bar"><button class="btn" id="m-next" type="button" ${st.i >= QUEUE.length ? 'disabled' : ''}>处理下一笔订单</button><button class="btn quiet" id="m-reset" type="button">重新开始</button><span class="status">已处理 ${st.i} / ${QUEUE.length} 笔 · 成交 ${st.trades.length} 次</span></div>
@@ -1001,7 +1029,7 @@ W.auction = el => {
       <div class="grid2"><div class="tbl-wrap"><table><thead><tr><th class="r">买单价格</th><th class="r">股数</th></tr></thead><tbody>${ord(buys, 'buy')}</tbody></table></div>
       <div class="tbl-wrap"><table><thead><tr><th class="r">卖单价格</th><th class="r">股数</th></tr></thead><tbody>${ord(sells, 'sell')}</tbody></table></div></div>
       <div class="tbl-wrap"><table><thead><tr><th class="r">候选价格</th><th class="r">累计买量（≥ 该价）</th><th class="r">累计卖量（≤ 该价）</th><th>可成交量</th><th class="r">未匹配量</th></tr></thead><tbody>
-      ${rows.map(r => `<tr class="${r === best ? 'hl' : ''}"><td class="r"><b>${r.p.toFixed(2)}</b></td><td class="r buy">${fmt(r.B)}</td><td class="r sell">${fmt(r.S)}</td><td><div class="cell-bar"><span class="b" style="width:${Math.round(r.v / maxV * 120)}px"></span><span class="num">${fmt(r.v)}</span></div></td><td class="r">${fmt(r.u)}</td></tr>`).join('')}</tbody></table></div>
+      ${rows.map(r => `<tr class="${r === best ? 'hl' : ''}"><td class="r"><b>${r.p.toFixed(2)}</b></td><td class="r buy">${fmt(r.B)}</td><td class="r sell">${fmt(r.S)}</td><td><div class="cell-bar"><span class="b wide-col" style="width:${Math.round(r.v / maxV * 120)}px"></span><span class="num">${fmt(r.v)}</span></div></td><td class="r">${fmt(r.u)}</td></tr>`).join('')}</tbody></table></div>
       <div class="msg"><b>开盘价 ${p.toFixed(2)} 元，成交 ${fmt(best.v)} 股。</b><br>高于 ${p.toFixed(2)} 的买单（${fmt(bAbove)} 股）全部成交；低于 ${p.toFixed(2)} 的卖单（${fmt(sBelow)} 股）全部成交。在 ${p.toFixed(2)} 这一价位，买方成交 ${fmt(fb)} / ${fmt(bAt)} 股，卖方成交 ${fmt(fs)} / ${fmt(sAt)} 股。<br><span class="note">多个价格可成交量相同时，本示例取未匹配量最小的价格，再取最接近前收盘价的价格；各交易所的具体规则以其交易规则为准。</span></div>`;
     const inp = el.querySelector('#auc-q');
     inp.addEventListener('change', () => { const v = Math.max(0, Math.min(5000, Math.round((+inp.value || 0) / 100) * 100)); bigQty = v; render(); el.querySelector('#auc-q').focus(); });
@@ -1032,14 +1060,16 @@ W.mm = el => {
     el.querySelector('#mm-go').textContent = g.toFixed(2);
     el.querySelector('#mm-ko').textContent = k.toFixed(1);
     const lo = Math.floor(Math.min(bid, s) - 0.6), hi = Math.ceil(Math.max(ask, s) + 0.6);
-    const H = 260, top = 14, bot = 18, Wd = 320;
+    const H = 260, top = 14, bot = 18, Wd = CW(320);
     const y = p => top + (hi - p) / (hi - lo) * (H - top - bot);
     let g2 = '';
     const step = (hi - lo) > 8 ? 2 : 1;
     for (let p = lo; p <= hi; p += step) g2 += `<line class="grid" x1="44" x2="${Wd - 6}" y1="${y(p)}" y2="${y(p)}"/><text x="38" y="${y(p) + 4}" text-anchor="end" class="num">${p}</text>`;
-    const line = (p, color, lbl, w) => `<line x1="56" x2="190" y1="${y(p)}" y2="${y(p)}" style="stroke:${color};stroke-width:${w}"/><text x="198" y="${y(p) + 4}" class="t-strong">${lbl} ${p.toFixed(2)}</text>`;
+    const lv = [[ask, 'var(--other)', '卖价', 2.4], [s, 'var(--muted)', '中间价', 1], [r, 'var(--accent-strong)', '保留价', 1.4], [bid, 'var(--accent)', '买价', 2.4]];
+    const lines = lv.map(([p, c, , w]) => `<line x1="56" x2="190" y1="${y(p)}" y2="${y(p)}" style="stroke:${c};stroke-width:${w}"/>`).join('')
+      + spread(lv.map(([p, , t]) => ({ y: y(p), y0: y(p), t: `${t} ${p.toFixed(2)}` })), 16).map(l => `<line x1="190" x2="202" y1="${l.y0}" y2="${l.y}" style="stroke:var(--border)"/><text x="206" y="${l.y + 4}" class="t-strong">${l.t}</text>`).join('');
     const band = `<rect x="56" y="${y(ask)}" width="134" height="${Math.max(1, y(bid) - y(ask))}" style="fill:var(--accent-soft)"/>`;
-    el.querySelector('#mm-chart').innerHTML = `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="报价示意：买价 ${bid.toFixed(2)}，卖价 ${ask.toFixed(2)}">${g2}${band}${line(ask, 'var(--other)', '卖价', 2.4)}${line(s, 'var(--muted)', '中间价', 1)}${line(r, 'var(--accent-strong)', '保留价', 1.4)}${line(bid, 'var(--accent)', '买价', 2.4)}</svg>`;
+    el.querySelector('#mm-chart').innerHTML = `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="报价示意：买价 ${bid.toFixed(2)}，卖价 ${ask.toFixed(2)}">${g2}${band}${lines}</svg>`;
     const ok = pct <= 2;
     el.querySelector('#mm-tbl').innerHTML = `<table><thead><tr><th>报价面板（示例股票）</th><th class="r">数值</th></tr></thead><tbody>
       <tr><td>中间价</td><td class="r">${s.toFixed(2)}</td></tr>
@@ -1060,12 +1090,12 @@ W.hft = el => {
   const stages = ['网卡收包', '行情解码', '更新订单簿', '计算信号', '风控检查', '编码发送'];
   const sw = [800, 400, 300, 500, 300, 700], hw = [100, 60, 40, 80, 50, 120];
   const total = a => a.reduce((x, y) => x + y, 0);
-  const max = 3000, X0 = 96, Wd = 640, span = Wd - X0 - 16;
-  const bar = (arr, y) => { let x = X0, s = ''; arr.forEach((d, i) => { const w = d / max * span; s += `<rect x="${x}" y="${y}" width="${Math.max(w - 1, 1)}" height="22" rx="2" style="fill:${i % 2 ? 'var(--accent-soft)' : 'var(--accent)'}"/>`; x += w; }); return s + `<text x="${x + 6 > Wd - 60 ? x - 6 : x + 6}" y="${y + 16}" text-anchor="${x + 6 > Wd - 60 ? 'end' : 'start'}" class="t-strong num">${fmt(total(arr))} ns</text>`; };
-  let ticks = ''; for (let t = 0; t <= max; t += 500) ticks += `<line class="grid" x1="${X0 + t / max * span}" x2="${X0 + t / max * span}" y1="10" y2="96"/><text x="${X0 + t / max * span}" y="112" text-anchor="middle" class="num">${t}</text>`;
+  const max = 3000, Wd = CW(640), nar = Wd < 420, X0 = nar ? 6 : 108, span = Wd - X0 - 16, y1 = nar ? 26 : 24, y2 = nar ? 78 : 62, yb = y2 + 34;
+  const bar = (arr, y, name) => { let x = X0, s = nar ? `<text x="${X0}" y="${y - 7}" class="t-strong">${name}</text>` : `<text x="${X0 - 8}" y="${y + 16}" text-anchor="end" class="t-strong">${name}</text>`; arr.forEach((d, i) => { const w = d / max * span; s += `<rect x="${x}" y="${y}" width="${Math.max(w - 1, 1)}" height="22" rx="2" style="fill:${i % 2 ? 'var(--accent-soft)' : 'var(--accent)'}"/>`; x += w; }); return s + `<text x="${x + 60 > Wd ? Wd - 4 : x + 6}" y="${x + 60 > Wd ? y - 7 : y + 16}" text-anchor="${x + 60 > Wd ? 'end' : 'start'}" class="t-strong num">${fmt(total(arr))} ns</text>`; };
+  let ticks = ''; for (let t = 0; t <= max; t += nar ? 1000 : 500) ticks += `<line class="grid" x1="${X0 + t / max * span}" x2="${X0 + t / max * span}" y1="${y1 - 4}" y2="${yb}"/><text x="${X0 + t / max * span}" y="${yb + 16}" text-anchor="${t ? t === max ? 'end' : 'middle' : 'start'}" class="num">${t}</text>`;
   el.innerHTML = `<p class="note">tick-to-trade：从行情包到达网卡到订单离开网卡的时间（单位纳秒，量级示意，不同系统差异很大；不含网络传输和交易所内部处理）。</p>
-    <svg class="chart" viewBox="0 0 ${Wd} 124" role="img" aria-label="软件路径约 3000 纳秒，FPGA 路径约 450 纳秒">${ticks}<text x="${X0 - 8}" y="40" text-anchor="end" class="t-strong">软件 + 内核旁路</text>${bar(sw, 24)}<text x="${X0 - 8}" y="78" text-anchor="end" class="t-strong">FPGA</text>${bar(hw, 62)}</svg>
-    <div class="tbl-wrap"><table><thead><tr><th>环节</th>${stages.map(s => `<th class="r">${s}</th>`).join('')}</tr></thead><tbody><tr><td>软件</td>${sw.map(d => `<td class="r">${d}</td>`).join('')}</tr><tr><td>FPGA</td>${hw.map(d => `<td class="r">${d}</td>`).join('')}</tr></tbody></table></div>
+    <svg class="chart" viewBox="0 0 ${Wd} ${yb + 24}" role="img" aria-label="软件路径约 3000 纳秒，FPGA 路径约 450 纳秒">${ticks}${bar(sw, y1, '软件 + 内核旁路')}${bar(hw, y2, 'FPGA')}</svg>
+    <div class="tbl-wrap"><table><thead><tr><th>环节（纳秒）</th><th class="r">软件</th><th class="r">FPGA</th></tr></thead><tbody>${stages.map((s, i) => `<tr><td>${s}</td><td class="r">${sw[i]}</td><td class="r">${hw[i]}</td></tr>`).join('')}</tbody></table></div>
     <div class="grid2"><div class="tbl-wrap"><p class="note">本地订单簿（虚构）</p><table><thead><tr><th>档位</th><th class="r">价格</th><th class="r">挂单量</th></tr></thead><tbody>
       <tr><td class="sell">卖二</td><td class="r">10.03</td><td class="r">5,100</td></tr><tr class="hl"><td class="sell">卖一</td><td class="r">10.02</td><td class="r">600</td></tr>
       <tr class="hl"><td class="buy">买一</td><td class="r">10.01</td><td class="r">4,200</td></tr><tr><td class="buy">买二</td><td class="r">10.00</td><td class="r">3,800</td></tr></tbody></table></div>
@@ -1081,23 +1111,22 @@ W.vwap = el => {
   let algo = 'VWAP';
   function render() {
     const sched = algo === 'VWAP' ? prof.map(p => N * p / 100) : prof.map(() => N / 8);
-    const Wd = 640, H = 240, X0 = 48, top = 16, bot = 40, bw = (Wd - X0 - 10) / 8;
+    const Wd = CW(640), nar = Wd < 420, H = 240, X0 = nar ? 30 : 48, top = 28, bot = 40, bw = (Wd - X0 - 6) / 8, m = nar ? 4 : 8;
     const y = v => top + (1 - v / 200000) * (H - top - bot);
     let g = '';
     for (let t = 0; t <= 200000; t += 50000) g += `<line class="grid" x1="${X0}" x2="${Wd - 6}" y1="${y(t)}" y2="${y(t)}"/><text x="${X0 - 6}" y="${y(t) + 4}" text-anchor="end" class="num">${t / 10000}</text>`;
     sched.forEach((v, i) => {
-      const x = X0 + i * bw + 8;
-      g += `<rect x="${x}" y="${y(v)}" width="${bw - 16}" height="${y(0) - y(v)}" rx="2" style="fill:var(--accent)"/>`;
-      g += `<text x="${x + (bw - 16) / 2}" y="${y(v) - 5}" text-anchor="middle" class="t-strong num">${fmt(v / 10000, 1)}</text>`;
-      g += `<text x="${x + (bw - 16) / 2}" y="${H - 22}" text-anchor="middle" class="num">${buckets[i]}</text><text x="${x + (bw - 16) / 2}" y="${H - 6}" text-anchor="middle" class="num">${prof[i]}%</text>`;
+      const x = X0 + i * bw + m, w = bw - 2 * m;
+      g += `<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0) - y(v)}" rx="2" style="fill:var(--accent)"/>`;
+      g += `<text x="${x + w / 2}" y="${y(v) - 5}" text-anchor="middle" class="t-strong num">${fmt(v / 10000, 1)}</text>`;
+      g += `${nar && i % 2 ? '' : `<text x="${x + w / 2}" y="${H - 22}" text-anchor="middle" class="num">${buckets[i]}</text>`}<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" class="num">${prof[i]}%</text>`;
     });
-    g += `<text x="${X0 - 6}" y="10" text-anchor="end">万股</text>`;
+    g += `<text x="2" y="12">万股</text>`;
     const done = sched.slice(0, 3).reduce((a, b) => a + b, 0) / N * 100;
     el.innerHTML = `<div class="bar"><div class="seg" role="group" aria-label="算法"><button type="button" id="va-v" aria-pressed="${algo === 'VWAP'}">VWAP</button><button type="button" id="va-t" aria-pressed="${algo === 'TWAP'}">TWAP</button></div><span class="status">母单：买入 1,000,000 股 · 每根柱为半小时内计划成交量 · 下方百分比为该时段的历史成交量占比</span></div>
       <svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${algo} 拆单计划">${g}</svg>
-      <div class="ems"><div class="row h"><span>母单</span><span>方向</span><span>数量</span><span>算法</span><span>时段</span><span>参与率上限</span><span>11:00 时进度</span></div>
-      <div class="row"><span>示例股票 A</span><span class="buy">买入</span><span>1,000,000</span><span>${algo}</span><span>9:30–15:00</span><span>15%</span><span>${done.toFixed(1)}%</span></div>
-      <div style="padding:0 10px 10px"><div class="prog"><span style="width:${done}%"></span></div></div></div>
+      <div class="ems"><dl>${[['母单', '示例股票 A'], ['方向', '<span class="buy">买入</span>'], ['数量', '1,000,000'], ['算法', algo], ['时段', '9:30–15:00'], ['参与率上限', '15%'], ['11:00 时进度', done.toFixed(1) + '%']].map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
+      <div class="prog"><span style="width:${done}%"></span></div></div>
       <p class="note">${algo === 'VWAP' ? 'VWAP 按历史成交量曲线分配：A 股开盘和收盘前成交最多，呈 U 形，所以两端多下单，市场冲击相对平均。' : 'TWAP 每个时段下同样多的量，简单、可预测；在午盘成交清淡时占比偏高，冲击更大。'}</p>`;
     el.querySelector('#va-v').onclick = () => { algo = 'VWAP'; render(); };
     el.querySelector('#va-t').onclick = () => { algo = 'TWAP'; render(); };
@@ -1108,7 +1137,7 @@ W.vwap = el => {
 /* 量化：因子暴露 */
 W.quant = el => {
   const f = [['价值', 0.32], ['质量', 0.25], ['动量', 0.18], ['低波动', 0.12], ['分析师预期', 0.21], ['市值', -0.04], ['流动性', -0.06], ['行业偏离（最大）', 0.02]];
-  const Wd = 600, rowH = 28, X0 = 140, mid = X0 + (Wd - X0 - 60) / 2, sc = (Wd - X0 - 60) / 2 / 0.4, H = f.length * rowH + 30;
+  const Wd = CW(600), rowH = 28, X0 = Wd < 420 ? 112 : 140, mid = X0 + (Wd - X0 - 60) / 2, sc = (Wd - X0 - 60) / 2 / 0.4, H = f.length * rowH + 30;
   let s = `<line class="axis" x1="${mid}" x2="${mid}" y1="6" y2="${H - 22}"/>`;
   [-0.4, -0.2, 0.2, 0.4].forEach(t => { s += `<line class="grid" x1="${mid + t * sc}" x2="${mid + t * sc}" y1="6" y2="${H - 22}"/><text x="${mid + t * sc}" y="${H - 6}" text-anchor="middle" class="num">${t > 0 ? '+' : ''}${t}</text>`; });
   s += `<text x="${mid}" y="${H - 6}" text-anchor="middle" class="num">0</text>`;
@@ -1135,12 +1164,12 @@ W.tender = el => {
   function render() {
     const cost = (r) => mode === 'dutch' ? marginal : mode === 'us' ? r : (r <= wavg + 1e-9 ? wavg : r);
     const coupon = mode === 'dutch' ? marginal : wavg;
-    const rows = bids.map(([n, r, a], i) => { const x = alloc[i]; return `<tr class="${x > 0 ? '' : 'dim'}"><td>${n}</td><td class="r">${r.toFixed(2)}%</td><td class="r">${a}</td><td class="r">${x > 0 ? fmt(x, x % 1 ? 1 : 0) : '0'}</td><td class="r">${x > 0 ? cost(r).toFixed(2) + '%' : '—'}</td><td>${x > 0 ? (mode === 'mixed' ? (r <= wavg + 1e-9 ? '按面值' : '低于面值') : '') : '未中标'}</td></tr>`; }).join('');
+    const rows = bids.map(([n, r, a], i) => { const x = alloc[i]; return `<tr class="${x > 0 ? '' : 'dim'}"><td>${n}</td><td class="r">${r.toFixed(2)}%</td><td class="r">${a}</td><td class="r">${x > 0 ? fmt(x, x % 1 ? 1 : 0) : '0'}</td><td class="r">${x > 0 ? cost(r).toFixed(2) + '%' + (mode === 'mixed' ? (r <= wavg + 1e-9 ? '<br>按面值' : '<br>低于面值') : '') : '未中标'}</td></tr>`; }).join('');
     const expl = { dutch: `荷兰式（单一价格）：所有中标者都按边际中标利率 ${marginal.toFixed(2)}% 认购，票面利率 ${marginal.toFixed(2)}%。投标者愿意报更低的利率，因为最终按统一利率成交。`,
       us: `美国式（多重价格）：每个中标者按自己的投标利率认购。票面利率取全场加权平均中标利率 ${wavg.toFixed(2)}%，投标利率高于它的机构按折价认购。报价激进的机构承担更低的收益率。`,
       mixed: `混合式：票面利率为全场加权平均中标利率 ${wavg.toFixed(2)}%。投标利率不高于它的标位按面值认购；高于它的标位按各自的中标利率折算价格认购（低于面值）。` }[mode];
     el.innerHTML = `<div class="bar"><div class="seg" role="group" aria-label="招标方式"><button type="button" id="td-d" aria-pressed="${mode === 'dutch'}">荷兰式</button><button type="button" id="td-u" aria-pressed="${mode === 'us'}">美国式</button><button type="button" id="td-m" aria-pressed="${mode === 'mixed'}">混合式</button></div><span class="status">计划发行 300 亿元 · 投标 450 亿元 · 全场倍数 1.50 · 虚构数据</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>投标人</th><th class="r">投标利率</th><th class="r">投标量（亿）</th><th class="r">中标量（亿）</th><th class="r">实际认购利率</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>投标人</th><th class="r">投标利率</th><th class="r">投标量（亿）</th><th class="r">中标量（亿）</th><th class="r">实际认购利率</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="msg"><b>票面利率 ${coupon.toFixed(2)}%。</b> 边际中标利率 ${marginal.toFixed(2)}%：累计到 E 行时达到 300 亿，E 行投标 60 亿只中标 40 亿。<br>${expl}</div>`;
     el.querySelector('#td-d').onclick = () => { mode = 'dutch'; render(); };
     el.querySelector('#td-u').onclick = () => { mode = 'us'; render(); };
@@ -1162,20 +1191,20 @@ W.ipoBook = el => {
     const wavg = kept.reduce((a, r) => a + r.p * r.keep, 0) / kq;
     let acc = 0, median = 0; for (const r of kept.slice().sort((a, b) => a.p - b.p)) { acc += r.keep; if (acc >= kq / 2) { median = r.p; break; } }
     const price = Math.floor(Math.min(median, wavg) * 100) / 100;
-    const Wd = 640, rowH = 20, X0 = 64, H = book.length * rowH + 30, sc = (Wd - X0 - 70) / 2100;
+    const Wd = CW(640), nar = Wd < 420, rowH = 20, gapP = 24, X0 = nar ? 46 : 64, iP = rows.findIndex(r => r.p < price - 1e-9), H = book.length * rowH + gapP + 30, sc = (Wd - X0 - (nar ? 42 : 70)) / 2100;
     let s = '';
     [0, 500, 1000, 1500, 2000].forEach(t => { s += `<line class="grid" x1="${X0 + t * sc}" x2="${X0 + t * sc}" y1="4" y2="${H - 22}"/><text x="${X0 + t * sc}" y="${H - 6}" text-anchor="middle" class="num">${t}</text>`; });
     rows.forEach((r, i) => {
-      const y = 6 + i * rowH;
+      const y = 6 + i * rowH + (i >= iP ? gapP : 0);
       const valid = r.p >= price - 1e-9;
       s += `<text x="${X0 - 8}" y="${y + 12}" text-anchor="end" class="num ${valid ? 't-strong' : ''}">${r.p.toFixed(2)}</text>`;
       if (r.keep > 0) s += `<rect x="${X0}" y="${y}" width="${r.keep * sc}" height="14" rx="2" style="fill:${valid ? 'var(--accent)' : 'var(--surface-2)'};stroke:${valid ? 'none' : 'var(--border)'}"/>`;
       if (r.cut > 0) s += `<rect x="${X0 + r.keep * sc}" y="${y}" width="${Math.max(r.cut * sc, 2)}" height="14" rx="2" style="fill:var(--other-soft);stroke:var(--other)"/>`;
       s += `<text x="${X0 + r.q * sc + 6}" y="${y + 12}" class="num">${fmt(r.q)}${r.cut > 0 ? '（剔除 ' + fmt(r.cut, r.cut % 1 ? 1 : 0) + '）' : ''}</text>`;
     });
-    const yP = 6 + rows.findIndex(r => r.p < price - 1e-9) * rowH - 3;
-    s += `<line x1="${X0 - 50}" x2="${Wd - 8}" y1="${yP}" y2="${yP}" style="stroke:var(--accent-strong);stroke-width:1.4"/><text x="${Wd - 8}" y="${yP - 4}" text-anchor="end" class="t-strong">发行价 ${price.toFixed(2)}</text>`;
-    s += `<text x="${X0}" y="${H - 6}" dx="-56" class="num">万股</text>`;
+    const yP = 6 + iP * rowH + 16;
+    s += `<line x1="4" x2="${Wd - 4}" y1="${yP}" y2="${yP}" style="stroke:var(--accent-strong);stroke-width:1.4"/><text x="${Wd - 4}" y="${yP - 4}" text-anchor="end" class="t-strong">发行价 ${price.toFixed(2)}</text>`;
+    s += `<text x="2" y="${H - 6}">万股</text>`;
     el.innerHTML = `<div class="bar"><div class="seg" role="group" aria-label="剔除比例"><button type="button" id="ib-1" aria-pressed="${pct === 1}">剔除 1%</button><button type="button" id="ib-3" aria-pressed="${pct === 3}">剔除 3%</button></div><span class="status">网下拟申购总量 ${fmt(total)} 万股 · 每行是一个报价价位 · 虚构数据</span></div>
       <svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="询价簿条形图">${s}</svg>
       <div class="msg">从最高价开始剔除拟申购总量的 ${pct}%（${fmt(total * pct / 100, 1)} 万股）。剩余报价的中位数 ${median.toFixed(2)} 元、加权平均数 ${wavg.toFixed(2)} 元。本例取两者中较低者作为发行价 ${price.toFixed(2)} 元：深色为有效报价，浅色为低于发行价未入围的报价，灰蓝框为被剔除的部分。</div>
@@ -1238,9 +1267,9 @@ W.oilHedge = el => {
   function upd() {
     const buy = F0 + buyPrem, sell = F1 + sellPrem;
     const phys = (sell - buy) * BBL, fut = (F0 - F1) * BBL, net = phys + fut;
-    const m = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v)) + ' 美元';
+    const m = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v));
     el.querySelector('#oh-fo').textContent = F1.toFixed(1);
-    el.querySelector('#oh-t').innerHTML = `<table><thead><tr><th></th><th class="r">买入时</th><th class="r">卖出时</th><th class="r">盈亏</th></tr></thead><tbody>
+    el.querySelector('#oh-t').innerHTML = `<table><thead><tr><th>美元/桶</th><th class="r">买入时</th><th class="r">卖出时</th><th class="r">盈亏（美元）</th></tr></thead><tbody>
       <tr><td>Brent 期货</td><td class="r">${F0.toFixed(2)}</td><td class="r">${F1.toFixed(2)}</td><td></td></tr>
       <tr><td>实货：600,000 桶</td><td class="r">买 ${buy.toFixed(2)}（+${buyPrem.toFixed(2)}）</td><td class="r">卖 ${sell.toFixed(2)}（+${sellPrem.toFixed(2)}）</td><td class="r">${m(phys)}</td></tr>
       <tr><td>期货：卖出 600 手后买回</td><td class="r">卖 ${F0.toFixed(2)}</td><td class="r">买 ${F1.toFixed(2)}</td><td class="r">${m(fut)}</td></tr>
@@ -1262,11 +1291,11 @@ W.basis = el => {
   function upd() {
     const S1 = F1 + B1;
     const spot = (S1 - S0) * T, fut = (F0 - F1) * T, net = spot + fut;
-    const m = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v)) + ' 元';
+    const m = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v));
     el.querySelector('#bs-fo').textContent = fmt(F1);
     el.querySelector('#bs-bo').textContent = (B1 > 0 ? '+' : '') + fmt(B1);
-    el.querySelector('#bs-t').innerHTML = `<table><thead><tr><th>铜（元/吨）</th><th class="r">现在</th><th class="r">3 个月后</th><th class="r">1000 吨盈亏</th></tr></thead><tbody>
-      <tr><td>现货价</td><td class="r">${fmt(S0)}</td><td class="r">${fmt(S1)}</td><td class="r">${m(spot)}（相对现在卖出）</td></tr>
+    el.querySelector('#bs-t').innerHTML = `<table><thead><tr><th>铜（元/吨）</th><th class="r">现在</th><th class="r">3 个月后</th><th class="r">1000 吨盈亏（元）</th></tr></thead><tbody>
+      <tr><td>现货价（盈亏相对现在卖出）</td><td class="r">${fmt(S0)}</td><td class="r">${fmt(S1)}</td><td class="r">${m(spot)}</td></tr>
       <tr><td>期货价（卖出后买回）</td><td class="r">${fmt(F0)}</td><td class="r">${fmt(F1)}</td><td class="r">${m(fut)}</td></tr>
       <tr><td>基差 = 现货 − 期货</td><td class="r">${fmt(B0)}</td><td class="r">${fmt(B1)}</td><td></td></tr>
       <tr class="hl"><td><b>套保后合计</b></td><td></td><td></td><td class="r"><b>${m(net)}</b></td></tr></tbody></table>`;
@@ -1279,7 +1308,7 @@ W.basis = el => {
 
 /* CTA */
 W.cta = el => {
-  let a = 7; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let a = 35; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const P = [100]; for (let d = 1; d < 260; d++) { const dr = d < 90 ? 0.18 : d < 160 ? -0.24 : d < 200 ? 0 : 0.22; P.push(P[d - 1] + dr + gauss() * 0.9); }
   const ma = n => P.map((_, i) => i < n - 1 ? null : P.slice(i - n + 1, i + 1).reduce((x, y) => x + y, 0) / n);
@@ -1288,7 +1317,7 @@ W.cta = el => {
   const pos = P.map((_, i) => i < D0 ? 0 : (m20[i] > m60[i] ? 1 : -1));
   let flips = 0; for (let i = D0 + 1; i <= D1; i++) if (pos[i] !== pos[i - 1]) flips++;
   const sl = P.slice(D0); const lo = Math.floor(Math.min(...sl) / 5) * 5, hi = Math.ceil(Math.max(...sl) / 5) * 5;
-  const Wd = 640, X0 = 40, X1 = Wd - 70, top = 10, ph = 200, pTop = ph + 30, pH = 34;
+  const Wd = CW(640), nar = Wd < 420, X0 = nar ? 30 : 40, X1 = nar ? Wd - 6 : Wd - 70, top = nar ? 26 : 10, ph = nar ? 216 : 200, pTop = ph + 30, pH = 34;
   const x = i => X0 + (i - D0) / (D1 - D0) * (X1 - X0);
   const y = v => top + (hi - v) / (hi - lo) * (ph - top);
   const path = arr => arr.map((v, i) => i < D0 || v == null ? '' : `${i === D0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -1297,7 +1326,8 @@ W.cta = el => {
   s += `<path d="${path(P)}" style="fill:none;stroke:var(--muted);stroke-width:1"/>`;
   s += `<path d="${path(m60)}" style="fill:none;stroke:var(--other);stroke-width:2"/>`;
   s += `<path d="${path(m20)}" style="fill:none;stroke:var(--accent);stroke-width:2"/>`;
-  s += `<text x="${X1 + 6}" y="${y(m20[D1]) + (m20[D1] > m60[D1] ? -2 : 10)}" class="t-strong">20 日线</text><text x="${X1 + 6}" y="${y(m60[D1]) + (m20[D1] > m60[D1] ? 10 : -2)}">60 日线</text>`;
+  if (nar) s += [['accent', '20 日线'], ['other', '60 日线'], ['muted', '价格']].map(([c, t], i) => `<line x1="${X0 + i * 78}" x2="${X0 + i * 78 + 18}" y1="8" y2="8" style="stroke:var(--${c});stroke-width:2"/><text x="${X0 + i * 78 + 23}" y="12">${t}</text>`).join('');
+  else s += `<text x="${X1 + 6}" y="${y(m20[D1]) + (m20[D1] > m60[D1] ? -2 : 10)}" class="t-strong">20 日线</text><text x="${X1 + 6}" y="${y(m60[D1]) + (m20[D1] > m60[D1] ? 10 : -2)}">60 日线</text>`;
   let segs = ''; let st = D0;
   for (let i = D0 + 1; i <= D1 + 1; i++) if (i > D1 || pos[i] !== pos[st]) { segs += `<rect x="${x(st)}" y="${pos[st] > 0 ? pTop : pTop + pH / 2}" width="${x(Math.min(i, D1)) - x(st)}" height="${pH / 2}" style="fill:${pos[st] > 0 ? 'var(--accent)' : 'var(--other)'}"/>`; st = i; }
   s += `<line class="axis" x1="${X0}" x2="${X1}" y1="${pTop + pH / 2}" y2="${pTop + pH / 2}"/>${segs}<text x="${X0 - 6}" y="${pTop + 12}" text-anchor="end">多</text><text x="${X0 - 6}" y="${pTop + pH - 3}" text-anchor="end">空</text>`;
